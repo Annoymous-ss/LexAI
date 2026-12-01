@@ -10,23 +10,26 @@ load_dotenv(Path(__file__).resolve().parent.parent / ".env", override=True)
 load_dotenv()
 
 
+def _replace_scheme(url: str, target_scheme: str) -> str:
+    """Replace any postgres/postgresql(+driver):// scheme with target_scheme."""
+    if "://" in url:
+        scheme, rest = url.split("://", 1)
+        if scheme.startswith("postgres"):
+            return f"{target_scheme}://{rest}"
+    return url
+
+
 def get_async_database_url(raw_url: str | None = None) -> str:
     """Normalize a Postgres URL for SQLAlchemy's asyncpg driver."""
     url = (raw_url or os.environ["DATABASE_URL"]).strip()
-    if url.startswith("postgres://"):
-        url = "postgresql+asyncpg://" + url[len("postgres://"):]
-    elif url.startswith("postgresql://"):
-        url = "postgresql+asyncpg://" + url[len("postgresql://"):]
+    url = _replace_scheme(url, "postgresql+asyncpg")
     return url.replace("sslmode=require", "ssl=require")
 
 
 def get_sync_database_url(raw_url: str | None = None) -> str:
     """Normalize a Postgres URL for SQLAlchemy's synchronous psycopg2 driver."""
     url = (raw_url or os.environ["DATABASE_URL"]).strip()
-    if url.startswith("postgres://"):
-        url = "postgresql://" + url[len("postgres://"):]
-    elif url.startswith("postgresql+asyncpg://"):
-        url = "postgresql://" + url[len("postgresql+asyncpg://"):]
+    url = _replace_scheme(url, "postgresql+psycopg2")
     return url.replace("ssl=require", "sslmode=require")
 
 
