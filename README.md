@@ -2,7 +2,7 @@
 
 Chat with your legal documents. Upload a PDF (contract, filing, agreement) and ask questions — answers are grounded in the document, with automatic web-search fallback when the document doesn't have the answer.
 
-# Public Link : https://lexaifrontend-1nqsnignu-sandipan-sarkar-s-projects.vercel.app
+# Public Link : https://lex-ai-mauve.vercel.app/
 
 ## What it does
 
