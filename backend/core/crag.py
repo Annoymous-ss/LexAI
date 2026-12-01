@@ -17,6 +17,7 @@ from langchain_tavily import TavilySearch
 from langgraph.graph import StateGraph, START, END
 from sqlalchemy import create_engine, text
 from pathlib import Path
+from db.database import get_sync_database_url
 
 load_dotenv(Path(__file__).parent.parent / ".env", override=True)
 
@@ -47,9 +48,9 @@ else:
     )
 
 sync_engine = create_engine(
-    os.environ["DATABASE_URL"]
-    .replace("+asyncpg", "")
-    .replace("ssl=require", "sslmode=require")
+    get_sync_database_url(),
+    pool_pre_ping=True,
+    pool_recycle=300,
 )
 
 class State(TypedDict, total=False):
